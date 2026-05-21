@@ -34,3 +34,25 @@ def test_get_people_payload_has_expected_shape():
 def test_unknown_path_returns_404():
     status, _ = handle_get_people("/nope")
     assert status == HTTPStatus.NOT_FOUND
+
+
+def test_get_people_with_branch_filter():
+    # Test for Policy branch
+    status, body = handle_get_people("/people?branch=Policy")
+    assert status == HTTPStatus.OK
+    payload = json.loads(body)
+    assert len(payload) == 2
+    assert all(person['branch'] == 'Policy' for person in payload)
+
+    # Test for Digital branch
+    status, body = handle_get_people("/people?branch=Digital")
+    assert status == HTTPStatus.OK
+    payload = json.loads(body)
+    assert len(payload) == 2
+    assert all(person['branch'] == 'Digital' for person in payload)
+
+    # Test for unknown branch
+    status, body = handle_get_people("/people?branch=UnknownBranch")
+    assert status == HTTPStatus.OK
+    payload = json.loads(body)
+    assert len(payload) == 0

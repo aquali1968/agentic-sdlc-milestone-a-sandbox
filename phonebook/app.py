@@ -42,8 +42,11 @@ def handle_get_people(raw_path: str) -> tuple[int, bytes]:
     if parsed.path != "/people":
         return HTTPStatus.NOT_FOUND, b"not found"
 
-    # NOTE: query string parsed but unused today. The developer agent
-    # is expected to wire this up per TICKET.md.
-    _query = parse_qs(parsed.query)
+    query_params = parse_qs(parsed.query)
+    branch_filter = query_params.get('branch', [None])[0]
 
-    return HTTPStatus.OK, _to_payload(DIRECTORY)
+    if branch_filter:
+        filtered_people = [person for person in DIRECTORY if person.branch == branch_filter]
+        return HTTPStatus.OK, _to_payload(filtered_people)
+    else:
+        return HTTPStatus.OK, _to_payload(DIRECTORY)
